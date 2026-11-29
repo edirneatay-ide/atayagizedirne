@@ -135,11 +135,7 @@ const CONFIG = {
           category: "Silver mirror",
           description: "Add your description here"
         },
-        { image: "images/digital-painting-01.jpg", position: "50% 50%", label: "Untitled", category: "Digital painting", description: "Add your description here" },
-        { image: "images/mirror-07.jpg", media: ["images/mirror-07-page.jpg"], position: "50% 50%", zoom: 2.4, origin: "50% 66%", label: "Mirror No.4", category: "Smoke and silver mirror", description: "Add your description here" },
-        { image: "images/digital-painting-02.jpg", position: "50% 50%", label: "Untitled", category: "Digital painting", description: "Add your description here" },
         { image: "images/mirror-06-tile.jpg", media: ["images/mirror-06-page.jpg"], position: "50% 50%", label: "Mirror No.3", category: "Smoke and silver mirror", description: "Add your description here" },
-        { image: "images/digital-painting-03.jpg", position: "50% 50%", label: "Untitled", category: "Digital painting", description: "Add your description here" },
       ],
     },
   ],
