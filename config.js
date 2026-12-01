@@ -112,7 +112,7 @@ const CONFIG = {
           label: "Roots",
           category: "Textile design",
           description: "What is taken, should be given back.",
-          pages: ["images/textile/page-03.jpg", "images/textile/page-04.jpg", "images/textile/page-05.jpg", "images/textile/page-06.jpg", "images/textile/page-07.jpg", "images/textile/page-08.jpg", "images/textile/page-09.jpg", "images/textile/page-10.jpg", "images/textile/page-11.jpg", "images/textile/page-12.jpg", "images/textile/page-13.jpg", "images/textile/page-14.jpg", "images/textile/page-17.jpg"]
+          pages: ["images/textile/page-03.jpg", "images/textile/page-07.jpg", "images/textile/page-08.jpg", "images/textile/page-09.jpg", "images/textile/page-10.jpg", "images/textile/page-17.jpg"]
         },
         {
           image: "images/basin-01.jpg",
