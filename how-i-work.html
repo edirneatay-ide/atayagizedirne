@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How I work — Ata Yağız Edirne</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black: #000;
+      --white: #fff;
+      --font-display: 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
+      --font-mono: 'IBM Plex Mono', 'Courier New', monospace;
+      --gutter: 22px;
+      --sig-h: clamp(32px, 4.6vw, 58px);
+      --nav-height: calc(var(--gutter) * 2 + var(--sig-h)); /* same height as the other pages */
+    }
+
+    html, body {
+      background: var(--white);
+      color: var(--black);
+      font-family: var(--font-display);
+    }
+
+    /* Nav */
+    nav {
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 200;
+      height: var(--nav-height);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: var(--gutter);
+      background: rgba(255,255,255,0.93);
+      backdrop-filter: blur(6px);
+      border-bottom: 1px solid rgba(0,0,0,0.08);
+    }
+
+    .sig-img { display: block; height: var(--sig-h); width: auto; }
+
+    .nav-word {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: clamp(26px, 3.8vw, 56px);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      line-height: 1;
+      color: var(--black);
+      text-decoration: none;
+    }
+
+    /* Center home link */
+    .nav-home {
+      position: absolute;
+      left: 50%;
+      top: var(--gutter);
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 7px;
+      text-decoration: none;
+      white-space: nowrap;
+      height: clamp(26px, 3.8vw, 56px);
+    }
+
+    .nav-home svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      color: var(--black);
+    }
+
+    .nav-home-label {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--black);
+      opacity: 0.45;
+      transition: opacity 0.2s;
+    }
+    .nav-home:hover .nav-home-label { opacity: 1; }
+
+    /* Right side links */
+    .nav-links {
+      position: absolute;
+      top: var(--gutter);
+      right: var(--gutter);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+      margin-top: clamp(52px, 7vw, 96px);
+    }
+
+    .nav-links a {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--black);
+      text-decoration: none;
+      opacity: 0.45;
+      transition: opacity 0.2s;
+    }
+    .nav-links a:hover { opacity: 1; }
+    .nav-links a.active { opacity: 1; }
+
+    /* How I work page */
+    main { padding-top: var(--nav-height); }
+
+    .hiw-head { padding: 12px var(--gutter) 4px; }
+    .hiw-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      opacity: 0.35;
+    }
+
+    /* diagram in the middle, a paragraph above it and one on each side */
+    .hiw-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      grid-template-areas: "top top top" "left stage right";
+      column-gap: 48px;
+      row-gap: 16px;
+      align-items: end;
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 0 var(--gutter) 24px;
+    }
+
+    .hiw-text {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      line-height: 1.9;
+    }
+    .hiw-text--top { grid-area: top; justify-self: center; align-self: start; max-width: 640px; text-align: center; }
+    .hiw-text--left { grid-area: left; justify-self: end; max-width: 270px; margin-bottom: 3%; }
+    .hiw-text--right { grid-area: right; justify-self: start; max-width: 270px; margin-bottom: 3%; }
+
+    /* the diagram: a canvas that is redrawn every frame, labels laid over it */
+    .hiw-stage {
+      grid-area: stage;
+      position: relative;
+      /* sized from the window's height too, so the whole page fits on screen without scrolling */
+      --room: calc(100vh - var(--nav-height) - 215px);
+      width: clamp(260px, min(46vw, calc(var(--room) * 1.055)), 720px);
+      aspect-ratio: 950 / 900;
+      container-type: inline-size;
+    }
+    .hiw-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+    /* narrower windows: everything stacks, the diagram first after the opening paragraph */
+    @media (max-width: 900px) {
+      .hiw-layout {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "top" "stage" "left" "right";
+        justify-items: center;
+        row-gap: 30px;
+      }
+      .hiw-stage { width: min(100%, 640px); }
+      .hiw-text--top, .hiw-text--left, .hiw-text--right { justify-self: center; max-width: 560px; margin-bottom: 0; text-align: left; }
+      .hiw-text--top { text-align: left; }
+    }
+
+    .hiw-tag {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 4cqw;
+      line-height: 1;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      color: #111;
+      background: #fff;
+      padding: 0.3em 0.5em;
+      pointer-events: none;
+    }
+    .hiw-tag--me { background: none; padding: 0; font-size: 4.6cqw; }
+
+    /* phones: the links move into the top bar (second row), the centre button is hidden (the Works link and back link do its job) */
+    @media (max-width: 600px) {
+      :root { --gutter: 14px; --nav-height: calc(var(--gutter) * 2 + var(--sig-h) + 24px); }
+      nav { flex-wrap: wrap; align-content: flex-start; }
+      .nav-home { display: none; }
+      .nav-links { position: static; width: 100%; margin: 10px 0 0; flex-direction: row; justify-content: flex-end; gap: 18px; }
+    }
+    </style>
+  <link rel="preload" as="image" href="images/signature-ata.png" />
+  <link rel="preload" as="image" href="images/signature-yagiz-edirne.png" />
+</head>
+<body>
+
+  <nav>
+    <span class="nav-word" id="nav-left"><img class="sig-img" src="images/signature-ata.png" width="291" height="179" alt="Ata"></span>
+
+    <a class="nav-home" href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/>
+        <polyline points="9 21 9 12 15 12 15 21"/>
+      </svg>
+      <span class="nav-home-label">Take me home</span>
+    </a>
+
+    <span class="nav-word" id="nav-right"><img class="sig-img" src="images/signature-yagiz-edirne.png" width="1022" height="179" alt="Yağız Edirne"></span>
+
+    <div class="nav-links">
+      <a href="project.html?p=0">Works</a>
+      <a href="how-i-work.html" class="active">How I work</a>
+      <a href="contact.html">Contact</a>
+    </div>
+  </nav>
+
+  <main>
+    <div class="hiw-head"><span class="hiw-label">— How I work</span></div>
+
+    <div class="hiw-layout">
+      <p class="hiw-text hiw-text--top">Studying psychology alongside my design practice has helped me look more closely at how people interact with objects. I’m interested in the bonds and connections people form with the things around them, and in the social and political meanings objects carry. This helps me design with more intention and sensitivity, with the people who will live with what I make in mind.</p>
+
+      <div class="hiw-stage" id="hiw-stage">
+        <canvas id="hiw-canvas" role="img"
+                aria-label="Three overlapping circles, Social Sciences, Design and Narrative, in constant slow motion. Me sits where all three meet."></canvas>
+        <span class="hiw-tag" style="left: 50.7%; top: 29.7%;">Social Sciences</span>
+        <span class="hiw-tag" style="left: 29.5%; top: 67.8%;">Design</span>
+        <span class="hiw-tag" style="left: 71.2%; top: 68.0%;">Narrative</span>
+        <span class="hiw-tag hiw-tag--me" style="left: 89.5%; top: 24.2%;">Me</span>
+      </div>
+
+      <p class="hiw-text hiw-text--left">My industrial design background shaped how I think about materials and processes. They decide how a product functions, and also how people perceive and experience it. I see design as a balance between making and understanding. I explore materials hands-on and keep manufacturing in mind from the start, so ideas stay grounded in how things are actually made.</p>
+
+      <p class="hiw-text hiw-text--right">A story is what keeps people engaged. I focus on storytelling that is high quality and relatable, so the people I’m designing for can connect with it. I also love researching history, mythology and stories in general, and they often become the starting point that gives a project its meaning and depth.</p>
+    </div>
+  </main>
+
+  <script>
+  (function () {
+    // Design space = the size of the original drawing; everything is drawn in it and scaled to the page.
+    const W = 1130, H = 1156;
+    const VX = 90, VY = 100, VW = 950, VH = 900;   // the part of that space that is shown (the drawing minus its white margin)
+    const A = { x: 550, y: 390, r: 262 };   // Social Sciences: the grid
+    const B = { x: 385, y: 703, r: 266 };   // Design: the hatching
+    const C = { x: 745, y: 700, r: 262 };   // Narrative: the dots
+
+    const stage = document.getElementById('hiw-stage');
+    const canvas = document.getElementById('hiw-canvas');
+    const ctx = canvas.getContext('2d');
+    let scale = 1, dpr = 1;
+
+    // small deterministic helpers, so the drawing is the same on every visit
+    function rng(seed) {
+      return function () {
+        seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+        let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+    }
+    function hash(n) { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+    const lw = function (v) { return Math.max(v, 0.9 / scale); };   // never thinner than about one screen pixel
+    function circle(c) { ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2); }
+
+    /* ---- Narrative: dots that float around their own spot and are held inside the circle ---- */
+    const rand = rng(7);
+    const dots = [];
+    for (let i = 0; i < 470; i++) {
+      let hx, hy;
+      if (rand() < 0.34) {                       // a denser crowd near the middle, where the circles meet
+        const a = rand() * Math.PI * 2, d = Math.sqrt(-2 * Math.log(1 - rand())) * 62;
+        hx = 640 + Math.cos(a) * d; hy = 565 + Math.sin(a) * d;
+      } else {
+        const a = rand() * Math.PI * 2, d = Math.sqrt(rand()) * C.r;
+        hx = C.x + Math.cos(a) * d; hy = C.y + Math.sin(a) * d;
+      }
+      const r = 3.4 + rand() * 1.8;
+      const dx = hx - C.x, dy = hy - C.y, dist = Math.hypot(dx, dy), lim = C.r - r - 16;
+      if (dist > lim) { hx = C.x + dx * lim / dist; hy = C.y + dy * lim / dist; }
+      dots.push({
+        hx: hx, hy: hy, r: r,
+        ax: 10 + rand() * 34, ay: 10 + rand() * 34, bx: 4 + rand() * 14, by: 4 + rand() * 14,
+        fx: 0.12 + rand() * 0.35, fy: 0.12 + rand() * 0.35, gx: 0.4 + rand() * 0.6, gy: 0.4 + rand() * 0.6,
+        px: rand() * 6.28, py: rand() * 6.28, qx: rand() * 6.28, qy: rand() * 6.28
+      });
+    }
+
+    function drawDots(t) {
+      ctx.fillStyle = '#111';
+      ctx.beginPath();
+      for (let i = 0; i < dots.length; i++) {
+        const d = dots[i];
+        let x = d.hx + d.ax * Math.sin(d.fx * t + d.px) + d.bx * Math.sin(d.gx * t + d.qx);
+        let y = d.hy + d.ay * Math.sin(d.fy * t + d.py) + d.by * Math.sin(d.gy * t + d.qy);
+        // never leave the circumference: anything that would is slid back onto the edge
+        const dx = x - C.x, dy = y - C.y, dist = Math.hypot(dx, dy), lim = C.r - d.r - 1;
+        if (dist > lim) { x = C.x + dx * lim / dist; y = C.y + dy * lim / dist; }
+        ctx.moveTo(x + d.r, y);
+        ctx.arc(x, y, d.r, 0, Math.PI * 2);
+      }
+      ctx.fill();
+    }
+
+    /* ---- Social Sciences: a grid that drifts and wobbles, cut off by the circle ---- */
+    function drawGrid(t) {
+      ctx.save();
+      circle(A); ctx.clip();
+      ctx.strokeStyle = '#111';
+      const gx = 12.5, gy = 13.2;
+      const left = A.x - A.r - 40, right = A.x + A.r + 40, top = A.y - A.r - 40, bottom = A.y + A.r + 40;
+      const sx = t * 5.5, sy = t * 3.5;           // the verticals drift sideways, the horizontals drift down
+      for (let k = Math.floor((left - sx) / gx); k <= Math.ceil((right - sx) / gx); k++) {
+        if (hash(k) < 0.07) continue;             // a few lines are missing, like a hand-drawn grid
+        const x = k * gx + sx + Math.sin(t * 0.8 + k * 0.9) * 1.5;
+        ctx.lineWidth = lw(0.6 + hash(k + 99) * 0.5);
+        ctx.beginPath();
+        ctx.moveTo(x, top);
+        ctx.lineTo(x + Math.sin(t * 0.5 + k * 0.4) * 3, bottom);
+        ctx.stroke();
+      }
+      for (let j = Math.floor((top - sy) / gy); j <= Math.ceil((bottom - sy) / gy); j++) {
+        if (hash(j + 400) < 0.07) continue;
+        const y = j * gy + sy + Math.sin(t * 0.7 + j * 1.1) * 1.5;
+        ctx.lineWidth = lw(0.6 + hash(j + 700) * 0.5);
+        ctx.beginPath();
+        ctx.moveTo(left, y);
+        ctx.lineTo(right, y + Math.sin(t * 0.4 + j) * 3);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    /* ---- Design: rows of slanted strokes that slide past each other and shuffle ---- */
+    function drawHatch(t) {
+      ctx.save();
+      circle(B); ctx.clip();
+      ctx.strokeStyle = '#111';
+      ctx.lineWidth = lw(1.0);
+      const rowGap = 19, sp = 4.8, span = 2 * B.r + 140, left = B.x - B.r - 70;
+      const rows = Math.ceil(2 * B.r / rowGap) + 3;
+      const n = Math.ceil(span / sp);
+      for (let j = 0; j < rows; j++) {
+        const y0 = B.y - B.r - rowGap + j * rowGap + Math.sin(t * 0.5 + j * 1.7) * 3;
+        const speed = (hash(j + 500) - 0.5) * 16;  // every row slides at its own speed and direction
+        ctx.beginPath();
+        for (let i = 0; i < n; i++) {
+          if (hash(i * 7.13 + j * 91.7) < 0.05) continue;
+          let off = (i * sp + t * speed) % span;
+          if (off < 0) off += span;
+          const x = left + off;
+          if (Math.sin(x * 0.011 + j * 2.3 + t * 0.25) > 0.972) continue;   // a few slowly moving white streaks
+          const L = 24 + hash(i + j * 13.1) * 18;
+          const ang = (-76 + Math.sin(t * 0.9 + i * 0.37 + j) * 6) * Math.PI / 180;
+          ctx.moveTo(x, y0);
+          ctx.lineTo(x + Math.cos(ang) * L, y0 + Math.sin(ang) * L);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function frame(t) {
+      ctx.setTransform(dpr * scale, 0, 0, dpr * scale, -VX * dpr * scale, -VY * dpr * scale);
+      ctx.clearRect(VX, VY, VW, VH);
+
+      // where all three circles overlap
+      ctx.save();
+      circle(A); ctx.clip(); circle(B); ctx.clip(); circle(C); ctx.clip();
+      ctx.fillStyle = 'rgba(104, 134, 203, 0.78)';
+      ctx.fillRect(VX, VY, VW, VH);
+      ctx.restore();
+
+      drawGrid(t);
+      drawHatch(t);
+      drawDots(t);
+
+      // the line from "Me" into the middle of the overlap
+      ctx.strokeStyle = '#111';
+      ctx.lineWidth = lw(1.6);
+      ctx.beginPath();
+      ctx.moveTo(922, 343);
+      ctx.lineTo(613, 571);
+      ctx.stroke();
+      ctx.fillStyle = '#111';
+      ctx.beginPath(); ctx.arc(613, 571, 3.6, 0, Math.PI * 2); ctx.fill();
+    }
+
+    function resize() {
+      const w = stage.clientWidth;
+      if (!w) return;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      scale = w / VW;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(w * (VH / VW) * dpr);
+      if (still) frame(STILL_T);
+    }
+
+    const STILL_T = 2.5;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;   // people who ask for less motion get a still picture
+    let raf = 0, start = performance.now();
+    function loop(now) { frame((now - start) / 1000); raf = requestAnimationFrame(loop); }
+    function play() { if (!raf && !still) raf = requestAnimationFrame(loop); }
+    function pause() { if (raf) { cancelAnimationFrame(raf); raf = 0; } }
+
+    new ResizeObserver(resize).observe(stage);
+    resize();
+    if (still) { frame(STILL_T); }
+    else if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (e) { e[0].isIntersecting ? play() : pause(); }).observe(stage);
+    } else { play(); }
+  })();
+  </script>
+
+  <script>
+  (function () {
+    const contactLink = document.querySelector('a[href="contact.html"]');
+
+    if (contactLink) {
+      
+      contactLink.addEventListener('click', function (e) {
+        e.preventDefault();
+        const href = this.href;
+        const rightEl = document.getElementById('nav-right');
+        const leftEl  = document.getElementById('nav-left');
+        const rightRect = rightEl.getBoundingClientRect();
+        const leftRect  = leftEl.getBoundingClientRect();
+        const leftImg = leftEl.querySelector('img');
+        const sigH = leftImg ? leftImg.getBoundingClientRect().height : leftRect.height;
+        const ataRatio = (leftImg && leftImg.naturalWidth) ? leftImg.naturalWidth / leftImg.naturalHeight : 291 / 179;
+        // where the name sits on the contact page: after the "Ata" image plus the gap used there (0.25 × image height)
+        const targetLeft = leftRect.left + sigH * ataRatio + sigH * 0.25;
+        const targetTop  = leftRect.top;
+
+        const clone = rightEl.cloneNode(true);
+        clone.style.cssText = [
+          'position:fixed',
+          'top:' + rightRect.top + 'px',
+          'left:' + rightRect.left + 'px',
+          'margin:0',
+          'z-index:9999',
+          'pointer-events:none',
+          'transition:left 0.8s cubic-bezier(0.77,0,0.18,1), top 0.8s cubic-bezier(0.77,0,0.18,1)',
+          'font-family:var(--font-display)',
+          'font-weight:900',
+          'font-size:' + getComputedStyle(rightEl).fontSize,
+          'letter-spacing:' + getComputedStyle(rightEl).letterSpacing,
+          'text-transform:uppercase',
+          'line-height:1',
+          'white-space:nowrap'
+        ].join(';');
+        document.body.appendChild(clone);
+      clone.getBoundingClientRect(); // commit the start position so the transition always runs
+        rightEl.style.visibility = 'hidden';
+
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          clone.style.left = targetLeft + 'px';
+          clone.style.top  = targetTop  + 'px';
+        }));
+
+        setTimeout(() => { window.location.href = href; }, 780);
+      });
+    }
+  })();
+  </script>
+</body>
+</html>
